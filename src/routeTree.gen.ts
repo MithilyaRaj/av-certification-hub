@@ -10,33 +10,90 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CertifyRouteImport } from './routes/certify'
+import { Route as DefineRouteImport } from './routes/define'
+import { Route as MonitorRouteImport } from './routes/monitor'
+import { Route as SummaryRouteImport } from './routes/summary'
+import { Route as TestRouteImport } from './routes/test'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertifyRoute = CertifyRouteImport.update({
+  id: '/certify',
+  path: '/certify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DefineRoute = DefineRouteImport.update({
+  id: '/define',
+  path: '/define',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MonitorRoute = MonitorRouteImport.update({
+  id: '/monitor',
+  path: '/monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SummaryRoute = SummaryRouteImport.update({
+  id: '/summary',
+  path: '/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestRoute = TestRouteImport.update({
+  id: '/test',
+  path: '/test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/certify': typeof CertifyRoute
+  '/define': typeof DefineRoute
+  '/monitor': typeof MonitorRoute
+  '/summary': typeof SummaryRoute
+  '/test': typeof TestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/certify': typeof CertifyRoute
+  '/define': typeof DefineRoute
+  '/monitor': typeof MonitorRoute
+  '/summary': typeof SummaryRoute
+  '/test': typeof TestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/certify': typeof CertifyRoute
+  '/define': typeof DefineRoute
+  '/monitor': typeof MonitorRoute
+  '/summary': typeof SummaryRoute
+  '/test': typeof TestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/certify' | '/define' | '/monitor' | '/summary' | '/test'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/certify' | '/define' | '/monitor' | '/summary' | '/test'
+  id:
+    | '__root__'
+    | '/'
+    | '/certify'
+    | '/define'
+    | '/monitor'
+    | '/summary'
+    | '/test'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CertifyRoute: typeof CertifyRoute
+  DefineRoute: typeof DefineRoute
+  MonitorRoute: typeof MonitorRoute
+  SummaryRoute: typeof SummaryRoute
+  TestRoute: typeof TestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +105,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/certify': {
+      id: '/certify'
+      path: '/certify'
+      fullPath: '/certify'
+      preLoaderRoute: typeof CertifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/define': {
+      id: '/define'
+      path: '/define'
+      fullPath: '/define'
+      preLoaderRoute: typeof DefineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/monitor': {
+      id: '/monitor'
+      path: '/monitor'
+      fullPath: '/monitor'
+      preLoaderRoute: typeof MonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/summary': {
+      id: '/summary'
+      path: '/summary'
+      fullPath: '/summary'
+      preLoaderRoute: typeof SummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/test': {
+      id: '/test'
+      path: '/test'
+      fullPath: '/test'
+      preLoaderRoute: typeof TestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CertifyRoute: CertifyRoute,
+  DefineRoute: DefineRoute,
+  MonitorRoute: MonitorRoute,
+  SummaryRoute: SummaryRoute,
+  TestRoute: TestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## AV Certify architecture
+- All certification rules live as pure functions in src/lib/av/model.ts, tested in src/test/certification.test.ts — keeps decisions deterministic and checkable.
+- App state is one React context (src/lib/av/store.tsx) mounted in __root so stage pages keep progress across navigation; no backend by design (brief requires front-end only).
+- Deployment approval requires every check in deploymentChecks; never approve on mileage alone.
+- Confirming an expanded ODD clears engineering validation flags so authorization never silently widens.
+- Simulation is a deterministic time-scripted animation (src/lib/av/scenarios.ts), not a physics engine.
