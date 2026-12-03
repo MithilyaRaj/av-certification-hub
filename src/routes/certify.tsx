@@ -22,7 +22,7 @@ export const Route = createFileRoute("/certify")({
 });
 
 const REASON: Record<CaseId, string> = {
-  A: "The manufacturer has not completed the required 500,000 autonomous public-road testing miles.",
+  A: "The manufacturer has not completed the required 50,000 autonomous public-road testing miles.",
   B: "Sufficient testing mileage does not compensate for unresolved engineering safety failures.",
   C: "All modeled deployment requirements have been satisfied.",
 };
@@ -84,9 +84,9 @@ function CertifyPage() {
                 <div key={r} className="flex items-center justify-between py-1.5 text-sm text-foreground/90">
                   <span>{regionName(r)} miles</span>
                   <span className="flex items-center gap-1">
-                    <button type="button" aria-label={`Decrease ${regionName(r)} miles`} onClick={() => av.setEvidence({ regionMiles: { ...av.evidence.regionMiles, [r]: Math.max(0, m - 25_000) } })} className="h-6 w-6 rounded border border-border">−</button>
+                    <button type="button" aria-label={`Decrease ${regionName(r)} miles`} onClick={() => av.setEvidence({ regionMiles: { ...av.evidence.regionMiles, [r]: Math.max(0, m - 2_500) } })} className="h-6 w-6 rounded border border-border">−</button>
                     <span className="tabular w-20 text-center">{fmt(m)}</span>
-                    <button type="button" aria-label={`Increase ${regionName(r)} miles`} onClick={() => av.setEvidence({ regionMiles: { ...av.evidence.regionMiles, [r]: m + 25_000 } })} className="h-6 w-6 rounded border border-border">+</button>
+                    <button type="button" aria-label={`Increase ${regionName(r)} miles`} onClick={() => av.setEvidence({ regionMiles: { ...av.evidence.regionMiles, [r]: m + 2_500 } })} className="h-6 w-6 rounded border border-border">+</button>
                   </span>
                 </div>
               );

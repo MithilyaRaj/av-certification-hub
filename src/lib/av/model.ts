@@ -72,8 +72,8 @@ export interface Compliance {
 }
 
 export const MIN_SCENARIOS = 100;
-export const MIN_TOTAL_MILES = 500_000;
-export const MIN_REGION_MILES = 50_000;
+export const MIN_TOTAL_MILES = 50_000;
+export const MIN_REGION_MILES = 10_000;
 
 export const DEMO_ODD: Odd = {
   regions: ["pgh", "phx"],
@@ -124,9 +124,9 @@ export const DEMO_COMPLIANCE: Compliance = {
 };
 
 const CASE_BASE: Record<CaseId, { total: number } & Omit<DeploymentEvidence, "regionMiles">> = {
-  A: { total: 320_000, hardware: true, software: true, redundancy: true, mrc: true, incidentsReported: true, defectsResolved: true },
-  B: { total: 650_000, hardware: true, software: true, redundancy: false, mrc: true, incidentsReported: true, defectsResolved: false },
-  C: { total: 550_000, hardware: true, software: true, redundancy: true, mrc: true, incidentsReported: true, defectsResolved: true },
+  A: { total: 32_000, hardware: true, software: true, redundancy: true, mrc: true, incidentsReported: true, defectsResolved: true },
+  B: { total: 65_000, hardware: true, software: true, redundancy: false, mrc: true, incidentsReported: true, defectsResolved: false },
+  C: { total: 55_000, hardware: true, software: true, redundancy: true, mrc: true, incidentsReported: true, defectsResolved: true },
 };
 
 export const CASES: { id: CaseId; label: string; title: string }[] = [
@@ -142,10 +142,10 @@ export function loadCase(id: CaseId, regions: RegionId[]): DeploymentEvidence {
   const list = regions.length ? regions : (["pgh"] as RegionId[]);
   const isDemoPair = list.length === 2 && list.includes("pgh") && list.includes("phx");
   if (id === "C" && isDemoPair) {
-    regionMiles.pgh = 300_000;
-    regionMiles.phx = 250_000;
+    regionMiles.pgh = 30_000;
+    regionMiles.phx = 25_000;
   } else {
-    const share = Math.round(total / list.length / 1000) * 1000;
+    const share = Math.round(total / list.length / 100) * 100;
     list.forEach((r, i) => {
       regionMiles[r] = i === list.length - 1 ? total - share * (list.length - 1) : share;
     });
@@ -186,7 +186,7 @@ export function deploymentChecks(args: {
   const total = totalMiles(ev, regions);
   return [
     { label: `${total.toLocaleString("en-US")} of ${MIN_TOTAL_MILES.toLocaleString("en-US")} autonomous miles`, ok: total >= MIN_TOTAL_MILES },
-    { label: "50,000+ miles in every deployment region", ok: regions.length > 0 && regions.every((r) => (ev.regionMiles[r] ?? 0) >= MIN_REGION_MILES) },
+    { label: `${MIN_REGION_MILES.toLocaleString("en-US")}+ miles in every deployment region`, ok: regions.length > 0 && regions.every((r) => (ev.regionMiles[r] ?? 0) >= MIN_REGION_MILES) },
     { label: "Engineering safety requirements satisfied", ok: ev.hardware && ev.software },
     { label: "MRC and redundancy requirements satisfied", ok: ev.redundancy && ev.mrc },
     { label: "All incidents, failures and emergency stops reported", ok: ev.incidentsReported },

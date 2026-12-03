@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
 
 const STATS = [
   { v: "100+", l: "Simulated driving scenarios" },
-  { v: "500,000", l: "Autonomous public-road testing miles" },
+  { v: "50,000", l: "Autonomous public-road testing miles" },
   { v: "Annual", l: "Mandatory safety inspections" },
 ];
 

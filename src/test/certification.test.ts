@@ -7,10 +7,10 @@ const deploy = (id: "A" | "B" | "C", extra: Partial<{ permitApproved: boolean; o
 
 describe("certification rules", () => {
   it("denies Case A for insufficient mileage", () => expect(deploy("A")).toBe(false));
-  it("denies Case B despite 650,000 miles", () => expect(deploy("B")).toBe(false));
+  it("denies Case B despite 65,000 miles", () => expect(deploy("B")).toBe(false));
   it("approves Case C", () => expect(deploy("C")).toBe(true));
   it("denies deployment without a testing permit", () => expect(deploy("C", { permitApproved: false })).toBe(false));
-  it("splits Case C demo miles 300k / 250k", () => expect(loadCase("C", regions).regionMiles).toEqual({ pgh: 300_000, phx: 250_000 }));
+  it("splits Case C demo miles 30k / 25k", () => expect(loadCase("C", regions).regionMiles).toEqual({ pgh: 30_000, phx: 25_000 }));
   it("requires 100+ scenarios for the testing permit", () => {
     expect(allOk(permitChecks(DEMO_SAFETY))).toBe(true);
     expect(allOk(permitChecks({ ...DEMO_SAFETY, scenarios: 99 }))).toBe(false);
