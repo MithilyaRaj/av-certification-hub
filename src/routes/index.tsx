@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Play, ArrowRight, Upload, Download } from "lucide-react";
+import { ArrowRight, Upload, Download } from "lucide-react";
 import hero from "@/assets/av-hero.webp.asset.json";
 import { Logo } from "@/components/av/Shell";
 import { useAv } from "@/lib/av/store";
@@ -63,23 +63,21 @@ function Landing() {
             A unified federal safety framework for the responsible deployment of Level 4 autonomous vehicles.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-            <button type="button" onClick={() => { av.start("demo"); navigate({ to: "/define" }); }} className="inline-flex h-14 items-center justify-center gap-3 rounded-md bg-primary px-8 text-base font-semibold text-primary-foreground shadow-[0_10px_40px_-10px_var(--primary)] transition hover:bg-primary-glow">
-              <Play className="h-4 w-4 fill-current" /> Launch Demo
+            <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" aria-label="Vehicle application file" onChange={(e) => onFile(e.target.files?.[0])} />
+            <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-14 items-center justify-center gap-3 rounded-md bg-primary px-8 text-base font-semibold text-primary-foreground shadow-[0_10px_40px_-10px_var(--primary)] transition hover:bg-primary-glow">
+              <Upload className="h-4 w-4" /> Upload Vehicle Application
             </button>
             <button type="button" onClick={() => { av.start("manual"); navigate({ to: "/define" }); }} className="inline-flex h-14 items-center justify-center gap-3 rounded-md border border-foreground/25 px-8 text-base font-medium text-foreground transition hover:border-foreground/60">
               Begin Certification <ArrowRight className="h-4 w-4" />
             </button>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" aria-label="Vehicle application file" onChange={(e) => onFile(e.target.files?.[0])} />
-            <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 font-medium text-primary hover:text-primary-glow">
-              <Upload className="h-4 w-4" /> Upload Vehicle Application
-            </button>
+            <span className="text-muted-foreground/70">No file? Download a sample:</span>
             <a href="/samples/av-01-application.json" download className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-              <Download className="h-3.5 w-3.5" /> Sample: approved
+              <Download className="h-3.5 w-3.5" /> Approved vehicle
             </a>
             <a href="/samples/av-02-unresolved-failures.json" download className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-              <Download className="h-3.5 w-3.5" /> Sample: unresolved failures
+              <Download className="h-3.5 w-3.5" /> Unresolved failures
             </a>
           </div>
           {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}

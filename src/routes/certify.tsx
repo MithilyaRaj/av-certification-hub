@@ -42,7 +42,7 @@ function CertifyPage() {
       <div className="mx-auto grid h-full max-w-[1500px] grid-cols-1 gap-8 px-4 py-5 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.6fr)_minmax(380px,1fr)] lg:gap-12 lg:px-8 lg:py-8">
         <section className="flex min-w-0 flex-col">
           <StageHeader n="03" title="From Testing to Public Roads." sub="Deployment requires demonstrated safety — not just the quantity of testing." />
-          <div className="mt-6">{av.application ? <div className="text-sm text-muted-foreground">Uploaded application · <span className="text-foreground">{av.application.manufacturer} — {av.application.vehicle}</span></div> : <Segmented size="lg" value={av.caseId} onChange={av.setCase} options={CASES.map((c) => ({ id: c.id, label: `${c.label} · ${c.title}` }))} />}</div>
+          <div className="mt-6">{av.application ? <div className="text-sm text-muted-foreground">Uploaded application · <span className="text-foreground">{av.application.manufacturer} — {av.application.vehicle}</span></div> : av.mode !== "demo" ? <div className="text-sm text-muted-foreground">Manual entry · set the miles and evidence below</div> : <Segmented size="lg" value={av.caseId} onChange={av.setCase} options={CASES.map((c) => ({ id: c.id, label: `${c.label} · ${c.title}` }))} />}</div>
 
           <div className="relative mt-4 min-h-[340px] flex-1 lg:min-h-0">
             <img src={side.url} alt="AV-01 side profile" className="absolute bottom-0 right-0 w-[72%] opacity-90" style={{ maskImage: "radial-gradient(ellipse 50% 46% at 50% 52%, #000 65%, transparent 100%)" }} />
@@ -69,7 +69,7 @@ function CertifyPage() {
         </section>
 
         <aside className="flex min-w-0 flex-col pr-1 lg:overflow-y-auto">
-          <div className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">{av.application ? "UPLOADED APPLICATION" : `${caseMeta?.label.toUpperCase()} — ${caseMeta?.title.toUpperCase()}`}</div>
+          <div className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">{av.application ? "UPLOADED APPLICATION" : av.mode !== "demo" ? "MANUAL APPLICATION" : `${caseMeta?.label.toUpperCase()} — ${caseMeta?.title.toUpperCase()}`}</div>
           <ul className="mt-3">
             {av.deploy.slice(2, 6).map((c) => <CheckRow key={c.label} ok={c.ok}>{c.label}</CheckRow>)}
           </ul>
@@ -113,7 +113,7 @@ function CertifyPage() {
                   ) : (
                     <ul className="mt-1">{failed.map((c) => <CheckRow key={c.label} ok={false}>{c.label}</CheckRow>)}</ul>
                   )}
-                  {!av.application && isPristine(av) && <p className="mt-2 text-xs text-muted-foreground/80">{REASON[av.caseId]}</p>}
+                  {av.mode === "demo" && isPristine(av) && <p className="mt-2 text-xs text-muted-foreground/80">{REASON[av.caseId]}</p>}
                 </div>
               </div>
             )}

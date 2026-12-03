@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import {
-  DEMO_COMPLIANCE, DEMO_ODD, DEMO_SAFETY, EMPTY_SAFETY, allOk, deploymentChecks, loadCase,
+  DEMO_COMPLIANCE, DEMO_ODD, DEMO_SAFETY, EMPTY_COMPLIANCE, EMPTY_EVIDENCE, EMPTY_ODD, EMPTY_SAFETY, allOk, deploymentChecks, loadCase,
   oddExpands, operatingStatus, permitChecks,
   type CaseId, type Compliance, type DeploymentEvidence, type MonitorEvent, type Odd, type SafetyEvidence,
 } from "./model";
@@ -26,7 +26,8 @@ interface State {
 }
 
 function initial(mode: Mode): State {
-  const odd = DEMO_ODD;
+  const demo = mode === "demo";
+  const odd = demo ? DEMO_ODD : EMPTY_ODD;
   return {
     mode,
     odd,
@@ -35,9 +36,9 @@ function initial(mode: Mode): State {
     backup: true,
     safety: mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY,
     caseId: "C",
-    evidence: loadCase("C", odd.regions),
+    evidence: demo ? loadCase("C", odd.regions) : EMPTY_EVIDENCE,
     event: "none",
-    compliance: DEMO_COMPLIANCE,
+    compliance: demo ? DEMO_COMPLIANCE : EMPTY_COMPLIANCE,
     runKey: 0,
     application: null,
   };
@@ -66,7 +67,7 @@ function useAvState() {
         return {
           ...p,
           odd,
-                      evidence: regionsChanged && !p.application ? loadCase(p.caseId, odd.regions) : p.evidence,
+                      evidence: regionsChanged && p.mode === "demo" ? loadCase(p.caseId, odd.regions) : p.evidence,
         };
       }),
     // Confirming an expanded ODD never silently extends authorization: validation evidence must be re-established.
@@ -76,7 +77,7 @@ function useAvState() {
           ? { ...p, approvedOdd: p.odd, safety: { ...p.safety, hardware: false, software: false, redundancy: false, mrc: false } }
           : { ...p, approvedOdd: p.odd },
       ),
-    resetOdd: () => setS((p) => { const odd = p.application?.odd ?? DEMO_ODD; return { ...p, odd, approvedOdd: p.approvedOdd ? odd : null, safety: p.application?.safety ?? (p.mode === "demo" ? DEMO_SAFETY : p.safety), evidence: p.application?.evidence ?? loadCase(p.caseId, odd.regions) }; }),
+    resetOdd: () => setS((p) => { const odd = p.application?.odd ?? (p.mode === "demo" ? DEMO_ODD : EMPTY_ODD); return { ...p, odd, approvedOdd: p.approvedOdd ? odd : null, safety: p.application?.safety ?? (p.mode === "demo" ? DEMO_SAFETY : p.safety), evidence: p.application?.evidence ?? (p.mode === "demo" ? loadCase(p.caseId, odd.regions) : EMPTY_EVIDENCE) }; }),
     setScenario: (scenario: ScenarioId) => setS((p) => ({ ...p, scenario, runKey: p.runKey + 1 })),
     replay: () => setS((p) => ({ ...p, runKey: p.runKey + 1 })),
     setBackup: (backup: boolean) =>
@@ -85,10 +86,10 @@ function useAvState() {
     resetTest: () => setS((p) => ({ ...p, scenario: "normal", backup: p.application?.backup ?? true, safety: p.application?.safety ?? (p.mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY), runKey: p.runKey + 1 })),
     setCase: (caseId: CaseId) => setS((p) => ({ ...p, caseId, evidence: loadCase(caseId, p.odd.regions) })),
     setEvidence: (patch: Partial<DeploymentEvidence>) => setS((p) => ({ ...p, evidence: { ...p.evidence, ...patch } })),
-    resetCertify: () => setS((p) => ({ ...p, caseId: "C", evidence: p.application?.evidence ?? loadCase("C", p.odd.regions) })),
+    resetCertify: () => setS((p) => ({ ...p, caseId: "C", evidence: p.application?.evidence ?? (p.mode === "demo" ? loadCase("C", p.odd.regions) : EMPTY_EVIDENCE) })),
     setEvent: (event: MonitorEvent) => set({ event }),
     setCompliance: (patch: Partial<Compliance>) => setS((p) => ({ ...p, compliance: { ...p.compliance, ...patch } })),
-    resetMonitor: () => setS((p) => ({ ...p, event: "none", compliance: p.application?.compliance ?? DEMO_COMPLIANCE })),
+    resetMonitor: () => setS((p) => ({ ...p, event: "none", compliance: p.application?.compliance ?? (p.mode === "demo" ? DEMO_COMPLIANCE : EMPTY_COMPLIANCE) })),
   };
 
   return { ...s, permit, permitApproved, oddPendingRevalidation, deploy, deploymentApproved, status, ...actions };

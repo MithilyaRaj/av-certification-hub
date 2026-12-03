@@ -92,6 +92,17 @@ export const DEMO_ODD: Odd = {
   construction: false,
 };
 
+/** Blank starting point for manual certification: nothing is selected or claimed. */
+export const EMPTY_ODD: Odd = {
+  regions: [], roads: [], weather: [], days: "Mon – Sun", hours: "6 AM – 10 PM", night: false,
+  tempMin: 0, tempMax: 35, visibility: 200, wind: 40,
+  lightTraffic: false, heavyTraffic: false, pedestrians: false, construction: false,
+};
+export const EMPTY_EVIDENCE: DeploymentEvidence = {
+  regionMiles: {}, hardware: false, software: false, redundancy: false, mrc: false, incidentsReported: false, defectsResolved: false,
+};
+export const EMPTY_COMPLIANCE: Compliance = { calibration: false, software: false, maintenance: false, pretrip: false };
+
 export const DEMO_SAFETY: SafetyEvidence = {
   scenarios: 120,
   hardware: true,
