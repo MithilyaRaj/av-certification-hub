@@ -62,7 +62,7 @@ export function Chip({ active, onClick, children, tone = "primary" }: { active: 
 
 export function Segmented<T extends string>({ value, options, onChange, size = "md" }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void; size?: "md" | "lg" }) {
   return (
-    <div role="tablist" className="inline-flex rounded-lg border border-border bg-card/60 p-1">
+    <div role="tablist" className="inline-flex max-w-full overflow-x-auto rounded-lg border border-border bg-card/60 p-1">
       {options.map((o) => (
         <button
           key={o.id}

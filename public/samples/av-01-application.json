@@ -1,0 +1,49 @@
+{
+  "format": "av-certify-application",
+  "version": 1,
+  "manufacturer": "Northline Autonomy (hypothetical)",
+  "vehicle": "AV-01 Level 4 Robotaxi",
+  "odd": {
+    "regions": ["pgh", "phx"],
+    "roads": ["urban", "suburban"],
+    "weather": ["clear", "rain"],
+    "days": "Mon – Sun",
+    "hours": "6 AM – 10 PM",
+    "night": true,
+    "tempMin": 0,
+    "tempMax": 45,
+    "visibility": 200,
+    "wind": 40,
+    "lightTraffic": true,
+    "heavyTraffic": true,
+    "pedestrians": true,
+    "construction": false
+  },
+  "safetyTesting": {
+    "simulatedScenarios": 120,
+    "hardwareValidation": true,
+    "softwareValidation": true,
+    "redundancyValidation": true,
+    "mrcValidation": true,
+    "backupSystems": true,
+    "controlledEnvironmentTesting": true,
+    "closedCourseTesting": true,
+    "publicRoadTestingPlan": true,
+    "safetyPlanApproved": true
+  },
+  "publicRoadTesting": {
+    "milesByRegion": { "pgh": 30000, "phx": 25000 },
+    "hardwareTestingPassed": true,
+    "softwareTestingPassed": true,
+    "redundancySatisfied": true,
+    "mrcSatisfied": true,
+    "allIncidentsReported": true,
+    "allDefectsResolved": true
+  },
+  "maintenance": {
+    "sensorCalibration": true,
+    "softwareUpToDate": true,
+    "scheduledMaintenance": true,
+    "preTripInspection": true
+  }
+}

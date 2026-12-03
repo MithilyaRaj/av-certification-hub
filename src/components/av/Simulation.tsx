@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import top from "@/assets/av-top-cut.png.asset.json";
 import { CRUISE, distanceAt, getScript, type Validation } from "@/lib/av/scenarios";
 import type { ScenarioId } from "@/lib/av/store";
@@ -44,6 +44,16 @@ export function Simulation({ scenario, backup, validation, t }: { scenario: Scen
   const fog = script.fogAt !== undefined ? Math.min(1, Math.max(0, (t - script.fogAt) / 1.2)) : 0;
   const coneColor = failed ? (backupOn ? "var(--warning)" : "var(--destructive)") : "var(--primary)";
   const toPlane = (worldY: number) => EGO_Y - (worldY - dist);
+  // Shrink the road scene on narrow screens so the vehicle stays in view.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setFit(Math.min(1, (e?.contentRect.width ?? 900) / 900)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const others = [
     { lane: 370, y0: 500, v: 240 },
@@ -57,10 +67,10 @@ export function Simulation({ scenario, backup, validation, t }: { scenario: Scen
   const pedDetected = script.pedestrian && t >= 1.6 && t < 5.2;
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-xl border border-border bg-[oklch(0.13_0.025_260)]" style={{ perspective: "1200px" }}>
+    <div ref={boxRef} className="relative h-full w-full overflow-hidden rounded-xl border border-border bg-[oklch(0.13_0.025_260)]" style={{ perspective: "1200px" }}>
       <div
-        className="absolute left-1/2 bottom-[-150px]"
-        style={{ width: PW, height: PH, marginLeft: -PW / 2, transform: "rotateX(50deg) scale(1.18)", transformOrigin: "50% 100%", transformStyle: "preserve-3d" }}
+        className="absolute left-1/2"
+        style={{ bottom: -150 * fit, width: PW, height: PH, marginLeft: -PW / 2, transform: `rotateX(50deg) scale(${1.18 * fit})`, transformOrigin: "50% 100%", transformStyle: "preserve-3d" }}
       >
         {/* ground */}
         <div className="absolute inset-0 bg-[oklch(0.16_0.02_258)]" style={{ backgroundImage: "linear-gradient(oklch(1 0 0 / 0.03) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.03) 1px, transparent 1px)", backgroundSize: "50px 50px", backgroundPosition: `0 ${mod(dist, 50)}px` }} />
@@ -149,7 +159,7 @@ export function Simulation({ scenario, backup, validation, t }: { scenario: Scen
           </div>
         </div>
       </div>
-      <div className="absolute bottom-5 right-5 text-[10px] tracking-[0.15em] text-muted-foreground/70">ILLUSTRATIVE SIMULATION · NOT ENGINEERING VALIDATION</div>
+      <div className="absolute right-3 top-3 hidden text-[10px] sm:block lg:bottom-5 lg:right-5 lg:top-auto tracking-[0.15em] text-muted-foreground/70">ILLUSTRATIVE SIMULATION · NOT ENGINEERING VALIDATION</div>
     </div>
   );
 }

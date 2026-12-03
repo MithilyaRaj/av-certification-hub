@@ -55,7 +55,7 @@ function SummaryPage() {
           <img src={hero.url} alt="" className="h-full w-full object-cover object-[75%_50%] opacity-70" />
           <div className="absolute inset-0 bg-linear-to-r from-background via-background/85 to-background/10" />
         </div>
-        <div className="relative mx-auto grid min-h-full max-w-[1500px] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-12 px-8 py-10">
+        <div className="relative mx-auto grid min-h-full max-w-[1500px] grid-cols-1 gap-10 px-4 py-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:px-8 lg:py-10">
           <section className="flex flex-col">
             <div className="text-xs font-semibold tracking-[0.3em] text-primary">CERTIFICATION SUMMARY</div>
             <div className="mt-6 rounded-xl border border-border bg-background/75 p-8 backdrop-blur">
@@ -110,5 +110,5 @@ function SummaryPage() {
 }
 
 const R = ({ k, v }: { k: string; v: string }) => (
-  <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-3"><span className="text-muted-foreground">{k}</span><span className="text-foreground">{v}</span></div>
+  <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 sm:grid-cols-[180px_minmax(0,1fr)]"><span className="text-muted-foreground">{k}</span><span className="text-foreground">{v}</span></div>
 );

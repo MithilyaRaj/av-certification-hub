@@ -4,6 +4,7 @@ import {
   oddExpands, operatingStatus, permitChecks,
   type CaseId, type Compliance, type DeploymentEvidence, type MonitorEvent, type Odd, type SafetyEvidence,
 } from "./model";
+import type { Application } from "./application";
 
 export type Mode = "demo" | "manual";
 export type ScenarioId = "normal" | "sensor" | "odd" | "pedestrian";
@@ -20,6 +21,8 @@ interface State {
   event: MonitorEvent;
   compliance: Compliance;
   runKey: number;
+  /** Uploaded vehicle application, when the session started from a file. */
+  application: Application | null;
 }
 
 function initial(mode: Mode): State {
@@ -36,6 +39,7 @@ function initial(mode: Mode): State {
     event: "none",
     compliance: DEMO_COMPLIANCE,
     runKey: 0,
+    application: null,
   };
 }
 
@@ -52,6 +56,9 @@ function useAvState() {
 
   const actions = {
     start: (mode: Mode) => setS(initial(mode)),
+    // An uploaded file fills every stage; nothing is approved until the user confirms the ODD.
+    loadApplication: (application: Application) =>
+      setS({ ...initial("manual"), application, odd: application.odd, backup: application.backup, safety: application.safety, evidence: application.evidence, compliance: application.compliance }),
     setOdd: (patch: Partial<Odd>) =>
       setS((p) => {
         const odd = { ...p.odd, ...patch };
@@ -59,7 +66,7 @@ function useAvState() {
         return {
           ...p,
           odd,
-                      evidence: regionsChanged ? loadCase(p.caseId, odd.regions) : p.evidence,
+                      evidence: regionsChanged && !p.application ? loadCase(p.caseId, odd.regions) : p.evidence,
         };
       }),
     // Confirming an expanded ODD never silently extends authorization: validation evidence must be re-established.
@@ -69,19 +76,19 @@ function useAvState() {
           ? { ...p, approvedOdd: p.odd, safety: { ...p.safety, hardware: false, software: false, redundancy: false, mrc: false } }
           : { ...p, approvedOdd: p.odd },
       ),
-    resetOdd: () => setS((p) => ({ ...p, odd: DEMO_ODD, approvedOdd: p.approvedOdd ? DEMO_ODD : null, safety: p.mode === "demo" ? DEMO_SAFETY : p.safety, evidence: loadCase(p.caseId, DEMO_ODD.regions) })),
+    resetOdd: () => setS((p) => { const odd = p.application?.odd ?? DEMO_ODD; return { ...p, odd, approvedOdd: p.approvedOdd ? odd : null, safety: p.application?.safety ?? (p.mode === "demo" ? DEMO_SAFETY : p.safety), evidence: p.application?.evidence ?? loadCase(p.caseId, odd.regions) }; }),
     setScenario: (scenario: ScenarioId) => setS((p) => ({ ...p, scenario, runKey: p.runKey + 1 })),
     replay: () => setS((p) => ({ ...p, runKey: p.runKey + 1 })),
     setBackup: (backup: boolean) =>
       setS((p) => ({ ...p, backup, runKey: p.runKey + 1, safety: { ...p.safety, redundancy: backup ? (p.mode === "demo" ? true : p.safety.redundancy) : false } })),
     setSafety: (patch: Partial<SafetyEvidence>) => setS((p) => ({ ...p, safety: { ...p.safety, ...patch }, runKey: p.runKey + 1 })),
-    resetTest: () => setS((p) => ({ ...p, scenario: "normal", backup: true, safety: p.mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY, runKey: p.runKey + 1 })),
+    resetTest: () => setS((p) => ({ ...p, scenario: "normal", backup: p.application?.backup ?? true, safety: p.application?.safety ?? (p.mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY), runKey: p.runKey + 1 })),
     setCase: (caseId: CaseId) => setS((p) => ({ ...p, caseId, evidence: loadCase(caseId, p.odd.regions) })),
     setEvidence: (patch: Partial<DeploymentEvidence>) => setS((p) => ({ ...p, evidence: { ...p.evidence, ...patch } })),
-    resetCertify: () => setS((p) => ({ ...p, caseId: "C", evidence: loadCase("C", p.odd.regions) })),
+    resetCertify: () => setS((p) => ({ ...p, caseId: "C", evidence: p.application?.evidence ?? loadCase("C", p.odd.regions) })),
     setEvent: (event: MonitorEvent) => set({ event }),
     setCompliance: (patch: Partial<Compliance>) => setS((p) => ({ ...p, compliance: { ...p.compliance, ...patch } })),
-    resetMonitor: () => set({ event: "none", compliance: DEMO_COMPLIANCE }),
+    resetMonitor: () => setS((p) => ({ ...p, event: "none", compliance: p.application?.compliance ?? DEMO_COMPLIANCE })),
   };
 
   return { ...s, permit, permitApproved, oddPendingRevalidation, deploy, deploymentApproved, status, ...actions };

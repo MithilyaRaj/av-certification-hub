@@ -41,16 +41,16 @@ function TestPage() {
 
   return (
     <StageShell>
-      <div className="mx-auto flex h-full min-h-[600px] max-w-[1500px] flex-col px-8 py-7">
-        <div className="flex items-end justify-between gap-6">
+      <div className="mx-auto flex h-full max-w-[1500px] flex-col px-4 py-5 lg:min-h-[600px] lg:px-8 lg:py-7">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
           <StageHeader n="02" title="Prove Your Vehicle Is Safe." />
           <Segmented size="lg" value={av.scenario} onChange={av.setScenario} options={SCENARIOS} />
         </div>
 
-        <div className="mt-6 grid min-h-0 flex-1 grid-cols-[minmax(0,2.3fr)_minmax(340px,1fr)] gap-8">
-          <div className="relative min-h-0">
+        <div className="mt-6 grid min-h-0 flex-1 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2.3fr)_minmax(340px,1fr)]">
+          <div className="relative h-[440px] min-h-0 lg:h-auto">
             <Simulation scenario={av.scenario} backup={av.backup} validation={validation} t={t} />
-            <div className="absolute left-5 top-5 w-[300px] space-y-2">
+            <div className="absolute left-3 top-3 w-[min(300px,calc(100%-1.5rem))] space-y-2 sm:left-5 sm:top-5">
               {script.steps.filter((s) => t >= s.t).map((s) => (
                 <div key={s.text} className="flex animate-rise items-center gap-3 rounded-md border border-border bg-background/70 px-3 py-2 text-sm text-foreground backdrop-blur">
                   <span className={cn("h-2 w-2 shrink-0 rounded-full", { info: "bg-primary", warn: "bg-warning", fail: "bg-destructive", ok: "bg-success" }[s.tone])} />
@@ -60,7 +60,7 @@ function TestPage() {
             </div>
           </div>
 
-          <aside className="flex min-h-0 flex-col overflow-y-auto pr-1">
+          <aside className="flex min-h-0 flex-col pr-1 lg:overflow-y-auto">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">SCENARIO OUTCOME</span>
               <GhostButton onClick={av.replay}><RotateCcw className="h-3.5 w-3.5" /> Replay Scenario</GhostButton>

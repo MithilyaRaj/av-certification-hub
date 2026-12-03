@@ -59,10 +59,10 @@ function MonitorPage() {
 
   return (
     <StageShell>
-      <div className="mx-auto grid h-full min-h-[600px] max-w-[1500px] grid-cols-[minmax(0,2.2fr)_minmax(340px,1fr)] gap-10 px-8 py-7">
+      <div className="mx-auto grid h-full max-w-[1500px] grid-cols-1 gap-8 px-4 py-5 lg:min-h-[600px] lg:grid-cols-[minmax(0,2.2fr)_minmax(340px,1fr)] lg:gap-10 lg:px-8 lg:py-7">
         <div className="flex min-h-0 min-w-0 flex-col">
         <StageHeader n="04" title="Certification Is Not Permanent." sub="A deployment permit does not guarantee permanent authorization. The vehicle must remain compliant." />
-        <div className="mt-5 flex items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
             <Segmented size="lg" value={e} onChange={av.setEvent} options={EVENTS} />
             <GhostButton onClick={av.resetMonitor} className="h-11"><RotateCcw className="h-3.5 w-3.5" /> Reset Event</GhostButton>
         </div>
@@ -90,7 +90,7 @@ function MonitorPage() {
           </div>
         </div>
 
-          <aside className="flex min-h-0 flex-col overflow-y-auto pr-1 pt-8">
+          <aside className="flex min-h-0 flex-col pr-1 lg:overflow-y-auto lg:pt-8">
             <div className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">CURRENT OPERATING AUTHORIZATION</div>
             <div key={av.status} className={cn("mt-2 animate-rise text-3xl font-semibold tracking-tight", toneText[statusTone])}>{STATUS_LABEL[av.status]}</div>
             {av.status === "none" && <p className="mt-1 text-xs text-muted-foreground">No deployment permit has been approved in Stage 03.</p>}

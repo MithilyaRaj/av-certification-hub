@@ -37,3 +37,5 @@ use the editor.
 - Simulation is a deterministic time-scripted animation (src/lib/av/scenarios.ts), not a physics engine.
 - Permit and deployment decisions are derived live from state (no Evaluate step) so every toggle visibly changes outcomes.
 - Scenario scripts take validation evidence (getScript(id, backup, validation)); missing evidence yields a FAIL script — tested in src/test/scenarios.test.ts.
+- Vehicle application uploads are parsed client-side by src/lib/av/application.ts (zod, strict, no guessing); sample files live in public/samples and are tested — keeps the no-backend design.
+- Layouts are single-column below lg and switch to the desktop split at lg; the road simulation scales to its container width.

@@ -37,10 +37,10 @@ function DefinePage() {
 
   return (
     <StageShell>
-      <div className="mx-auto grid h-full min-h-[600px] max-w-[1500px] grid-cols-[minmax(0,1.75fr)_minmax(360px,1fr)] gap-10 px-8 py-8">
-        <section className="relative flex min-w-0 flex-col">
+      <div className="mx-auto grid h-full max-w-[1500px] grid-cols-1 gap-6 px-4 py-5 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.75fr)_minmax(360px,1fr)] lg:gap-10 lg:px-8 lg:py-8">
+        <section className="relative flex min-h-[380px] min-w-0 flex-col lg:min-h-0">
           <Environment region={shownRegion} preview={preview} className="flex-1" />
-          <div className="absolute left-6 top-6 flex items-center gap-2 text-sm text-foreground">
+          <div className="absolute left-4 top-16 flex items-center gap-2 text-sm text-foreground sm:left-6 sm:top-6">
             <MapPin className="h-4 w-4 text-primary" />
             {odd.regions.length > 1 ? (
               <Segmented size="md" value={shownRegion} onChange={(r) => setViewRegion(r)} options={odd.regions.map((r) => ({ id: r, label: regionName(r) }))} />
@@ -48,18 +48,18 @@ function DefinePage() {
               <span className="font-medium">{regionName(shownRegion)}</span>
             )}
           </div>
-          <div className={cn("absolute right-6 top-6 rounded-md border px-4 py-2 text-xs font-semibold tracking-[0.15em] backdrop-blur transition", within ? "border-success/50 bg-background/40 text-success" : "border-warning/60 bg-background/50 text-warning")}>
+          <div className={cn("absolute right-4 top-4 rounded-md border px-3 py-2 sm:right-6 sm:top-6 sm:px-4 text-xs font-semibold tracking-[0.15em] backdrop-blur transition", within ? "border-success/50 bg-background/40 text-success" : "border-warning/60 bg-background/50 text-warning")}>
             {within ? "WITHIN APPROVED ODD" : "OUTSIDE ODD · FALLBACK REQUIRED"}
           </div>
-          <div className="absolute bottom-6 left-6 flex items-center gap-3">
-            <span className="text-[11px] font-semibold tracking-[0.2em] text-foreground/70">PREVIEW CONDITIONS</span>
+          <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 sm:bottom-6 sm:left-6 sm:right-auto">
+            <span className="hidden text-[11px] font-semibold tracking-[0.2em] text-foreground/70 sm:inline">PREVIEW CONDITIONS</span>
             <Segmented value={preview} onChange={setPreview} options={[
               { id: "clear", label: "Clear" }, { id: "rain", label: "Rain" }, { id: "snow", label: "Snow" }, { id: "fog", label: "Fog" }, { id: "night", label: "Night" },
             ]} />
           </div>
         </section>
 
-        <aside className="flex min-w-0 flex-col overflow-y-auto pr-1">
+        <aside className="flex min-w-0 flex-col pr-1 lg:overflow-y-auto">
           <StageHeader n="01" title="Where Can Your Vehicle Operate?" sub="Every Level 4 autonomous vehicle must operate within a clearly defined and validated Operational Design Domain (ODD)." />
 
           <div className="mt-8 space-y-6">
@@ -82,7 +82,7 @@ function DefinePage() {
 
           <div className="mt-6">
             <Disclosure label="Advanced Conditions">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
                 <Row k="Operating days" v={odd.days} />
                 <Row k="Operating hours" v={odd.hours} />
                 <Stepper k="Min temperature" v={odd.tempMin} unit="°C" step={5} onChange={(tempMin) => av.setOdd({ tempMin })} />
@@ -90,7 +90,7 @@ function DefinePage() {
                 <Stepper k="Min visibility" v={odd.visibility} unit="m" step={50} onChange={(visibility) => av.setOdd({ visibility: Math.max(50, visibility) })} />
                 <Stepper k="Max wind" v={odd.wind} unit="km/h" step={5} onChange={(wind) => av.setOdd({ wind: Math.max(0, wind) })} />
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-x-6">
+              <div className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
                 <Toggle label="Nighttime operation" checked={odd.night} onChange={(night) => av.setOdd({ night })} />
                 <Toggle label="Light traffic" checked={odd.lightTraffic} onChange={(lightTraffic) => av.setOdd({ lightTraffic })} />
                 <Toggle label="Heavy traffic" checked={odd.heavyTraffic} onChange={(heavyTraffic) => av.setOdd({ heavyTraffic })} />
