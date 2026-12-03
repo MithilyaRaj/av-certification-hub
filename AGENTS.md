@@ -35,3 +35,5 @@ use the editor.
 - Deployment approval requires every check in deploymentChecks; never approve on mileage alone.
 - Confirming an expanded ODD clears engineering validation flags so authorization never silently widens.
 - Simulation is a deterministic time-scripted animation (src/lib/av/scenarios.ts), not a physics engine.
+- Permit and deployment decisions are derived live from state (no Evaluate step) so every toggle visibly changes outcomes.
+- Scenario scripts take validation evidence (getScript(id, backup, validation)); missing evidence yields a FAIL script — tested in src/test/scenarios.test.ts.

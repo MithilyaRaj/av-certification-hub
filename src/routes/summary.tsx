@@ -28,15 +28,15 @@ function SummaryPage() {
   const av = useAv();
   const navigate = useNavigate();
   const oddOk = av.approvedOdd !== null && !av.oddPendingRevalidation;
-  const engOk = av.permitApproved && av.permitEvaluated;
-  const depOk = av.deploymentApproved && av.deployEvaluated;
+  const engOk = av.permitApproved;
+  const depOk = av.deploymentApproved;
   const opOk = depOk && av.status === "authorized";
   const all = oddOk && engOk && depOk && opOk;
 
   const outcomes: { k: string; v: string; tone: Tone }[] = [
     { k: "Operational Design Domain", v: oddOk ? "Defined & Approved" : av.oddPendingRevalidation ? "Expansion Pending Validation" : "Not Confirmed", tone: oddOk ? "ok" : "warn" },
-    { k: "Engineering Safety & Testing Permit", v: !av.permitEvaluated ? "Not Evaluated" : av.permitApproved ? "Permit Approved" : "Permit Denied", tone: engOk ? "ok" : av.permitEvaluated ? "fail" : "warn" },
-    { k: "Deployment Certification", v: !av.deployEvaluated ? "Not Evaluated" : av.deploymentApproved ? "Deployment Approved" : "Deployment Denied", tone: depOk ? "ok" : av.deployEvaluated ? "fail" : "warn" },
+    { k: "Engineering Safety & Testing Permit", v: av.permitApproved ? "Permit Approved" : "Permit Denied", tone: engOk ? "ok" : "fail" },
+    { k: "Deployment Certification", v: av.deploymentApproved ? "Deployment Approved" : "Deployment Denied", tone: depOk ? "ok" : "fail" },
     { k: "Current Operating Authorization", v: depOk ? STATUS_LABEL[av.status] : "Not Authorized", tone: opOk ? "ok" : av.status === "inspection" || av.status === "mrc" ? "warn" : "fail" },
   ];
 

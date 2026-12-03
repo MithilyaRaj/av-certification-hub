@@ -1,4 +1,9 @@
+import type { SafetyEvidence } from "./model";
 import type { ScenarioId } from "./store";
+
+/** Validation evidence that changes how the vehicle behaves in a scenario. */
+export type Validation = Pick<SafetyEvidence, "hardware" | "software" | "redundancy" | "mrc">;
+export const FULL_VALIDATION: Validation = { hardware: true, software: true, redundancy: true, mrc: true };
 
 export interface Step { t: number; text: string; tone: "info" | "warn" | "fail" | "ok" }
 export interface Script {
@@ -24,9 +29,21 @@ const ease = (x: number) => x * x * (3 - 2 * x);
 const decel = (t: number, a: number, b: number) => CRUISE * (1 - ramp(t, a, b));
 const pullOver = (t: number, a: number, b: number) => LANE_R + (SHOULDER - LANE_R) * ease(ramp(t, a, b));
 
-export function getScript(id: ScenarioId, backup: boolean): Script {
+const weave = (t: number) => LANE_R + Math.sin(Math.max(0, t - 1.6) * 2.2) * 26 * ramp(t, 1.6, 2.6);
+
+export function getScript(id: ScenarioId, backup: boolean, v: Validation = FULL_VALIDATION): Script {
   switch (id) {
     case "normal":
+      if (!v.hardware || !v.software)
+        return {
+          steps: [
+            { t: 0.3, text: "Operating within approved ODD", tone: "info" },
+            { t: 1.4, text: !v.hardware ? "Unvalidated hardware — perception fault" : "Unvalidated software — planning fault", tone: "fail" },
+            { t: 2.4, text: "Lane keeping not maintained", tone: "fail" },
+          ],
+          outcomeAt: 3.0, pass: false, failAt: 1.4, speed: () => CRUISE, lane: weave,
+          why: "Without validated hardware and software, the vehicle cannot be shown to perform the entire driving task within its ODD.",
+        };
       return {
         steps: [
           { t: 0.3, text: "Operating within approved ODD", tone: "info" },
@@ -37,7 +54,7 @@ export function getScript(id: ScenarioId, backup: boolean): Script {
         why: "Within its ODD, the vehicle must perform the entire driving task without human intervention.",
       };
     case "sensor":
-      return backup
+      return backup && v.redundancy && v.hardware
         ? {
             steps: [
               { t: 1.4, text: "Primary sensor failure detected", tone: "fail" },
@@ -52,14 +69,24 @@ export function getScript(id: ScenarioId, backup: boolean): Script {
         : {
             steps: [
               { t: 1.4, text: "Primary sensor failure detected", tone: "fail" },
-              { t: 2.1, text: "Backup sensing unavailable", tone: "fail" },
+              { t: 2.1, text: !backup || !v.redundancy ? "Backup sensing unavailable" : "Hardware fault response not validated", tone: "fail" },
               { t: 2.8, text: "Safe fallback cannot be demonstrated", tone: "fail" },
             ],
             outcomeAt: 3.4, pass: false, failAt: 1.4,
-            speed: () => CRUISE, lane: (t) => LANE_R + Math.sin(Math.max(0, t - 1.6) * 2.2) * 26 * ramp(t, 1.6, 2.6),
-            why: "Without redundant perception, the vehicle cannot reach a Minimal Risk Condition. Redundancy is mandatory.",
+            speed: () => CRUISE, lane: weave,
+            why: !backup || !v.redundancy ? "Without redundant perception, the vehicle cannot reach a Minimal Risk Condition. Redundancy is mandatory." : "Hardware fault injection must be validated before the vehicle can be trusted to reach a Minimal Risk Condition.",
           };
     case "odd":
+      if (!v.mrc || !v.software)
+        return {
+          steps: [
+            { t: 1.8, text: "Visibility below approved 200 m minimum", tone: "fail" },
+            { t: 2.4, text: !v.mrc ? "No validated fallback — continuing at speed" : "Unvalidated software — ODD exit not detected", tone: "fail" },
+            { t: 3.4, text: "Minimal Risk Condition not achieved", tone: "fail" },
+          ],
+          outcomeAt: 3.8, pass: false, fogAt: 1.0, speed: () => CRUISE, lane: () => LANE_R,
+          why: "Outside its ODD the vehicle must automatically fall back to a Minimal Risk Condition. Without validated MRC behaviour, it keeps driving.",
+        };
       return {
         steps: [
           { t: 1.8, text: "Visibility below approved 200 m minimum", tone: "fail" },
@@ -71,6 +98,16 @@ export function getScript(id: ScenarioId, backup: boolean): Script {
         why: "When conditions exceed the approved ODD, the vehicle must automatically fall back to a Minimal Risk Condition.",
       };
     case "pedestrian":
+      if (!v.software)
+        return {
+          steps: [
+            { t: 1.6, text: "Pedestrian entering path", tone: "warn" },
+            { t: 2.4, text: "Detection delayed — unvalidated software", tone: "fail" },
+            { t: 3.4, text: "Failed to yield at crosswalk", tone: "fail" },
+          ],
+          outcomeAt: 3.8, pass: false, pedestrian: true, speed: (t) => decel(t, 2.9, 3.8), lane: () => LANE_R,
+          why: "Software validation must cover pedestrian interactions. Unvalidated software cannot be shown to yield in time.",
+        };
       return {
         steps: [
           { t: 1.6, text: "Pedestrian detected entering path", tone: "warn" },

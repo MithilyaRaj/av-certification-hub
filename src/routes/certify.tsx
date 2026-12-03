@@ -101,10 +101,8 @@ function CertifyPage() {
           </Disclosure>
 
           <div className="mt-auto border-t border-border pt-6">
-            {!av.deployEvaluated ? (
-              <PrimaryButton className="w-full" onClick={av.evaluateDeploy}>Evaluate Deployment Application</PrimaryButton>
-            ) : (
-              <div className="flex animate-rise gap-5">
+            {(
+              <div key={av.deploymentApproved ? "ok" : "no"} className="flex animate-rise gap-5">
                 <Seal ok={av.deploymentApproved} size={104} />
                 <div className="min-w-0">
                   <div className={cn("text-2xl font-bold tracking-[0.04em]", av.deploymentApproved ? "text-success" : "text-destructive")}>
@@ -119,7 +117,7 @@ function CertifyPage() {
                 </div>
               </div>
             )}
-            {av.deployEvaluated && (
+            {(
               <PrimaryButton className="mt-5 w-full" onClick={() => navigate({ to: "/monitor" })}>Continue to Continued Compliance <ArrowRight className="h-4 w-4" /></PrimaryButton>
             )}
           </div>

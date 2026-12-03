@@ -34,7 +34,9 @@ function TestPage() {
   const av = useAv();
   const navigate = useNavigate();
   const t = useSimClock(av.runKey);
-  const script = useMemo(() => getScript(av.scenario, av.backup), [av.scenario, av.backup]);
+  const { hardware, software, redundancy, mrc } = av.safety;
+  const validation = useMemo(() => ({ hardware, software, redundancy, mrc }), [hardware, software, redundancy, mrc]);
+  const script = useMemo(() => getScript(av.scenario, av.backup, validation), [av.scenario, av.backup, validation]);
   const done = t >= script.outcomeAt;
 
   return (
@@ -47,7 +49,7 @@ function TestPage() {
 
         <div className="mt-6 grid min-h-0 flex-1 grid-cols-[minmax(0,2.3fr)_minmax(340px,1fr)] gap-8">
           <div className="relative min-h-0">
-            <Simulation scenario={av.scenario} backup={av.backup} t={t} />
+            <Simulation scenario={av.scenario} backup={av.backup} validation={validation} t={t} />
             <div className="absolute left-5 top-5 w-[300px] space-y-2">
               {script.steps.filter((s) => t >= s.t).map((s) => (
                 <div key={s.text} className="flex animate-rise items-center gap-3 rounded-md border border-border bg-background/70 px-3 py-2 text-sm text-foreground backdrop-blur">
@@ -110,13 +112,8 @@ function TestPage() {
 
             <div className="mt-auto border-t border-border pt-5">
               <div className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground">FEDERAL TESTING PERMIT</div>
-              {!av.permitEvaluated ? (
-                <>
-                  <p className="mt-2 text-sm text-muted-foreground">Authorizes public-road testing only — not commercial deployment.</p>
-                  <PrimaryButton className="mt-4 w-full" onClick={av.evaluatePermit}>Evaluate Testing Permit</PrimaryButton>
-                </>
-              ) : (
-                <div className="animate-rise">
+              {(
+                <div key={av.permitApproved ? "ok" : "no"} className="animate-rise">
                   <div className={cn("mt-2 text-2xl font-semibold tracking-tight", av.permitApproved ? "text-success" : "text-destructive")}>
                     {av.permitApproved ? "Testing Permit Approved" : "Testing Permit Denied"}
                   </div>
@@ -131,7 +128,7 @@ function TestPage() {
                       <PrimaryButton className="mt-4 w-full" onClick={() => navigate({ to: "/certify" })}>Continue to Deployment Certification <ArrowRight className="h-4 w-4" /></PrimaryButton>
                     </>
                   ) : (
-                    <p className="mt-2 text-xs text-muted-foreground">Correct the missing items under Application Evidence{!av.backup ? " or re-enable backup systems" : ""}, then re-evaluate.</p>
+                    <p className="mt-2 text-xs text-muted-foreground">Correct the missing items under Application Evidence{!av.backup ? " or re-enable backup systems" : ""}. The decision updates as you change them.</p>
                   )}
                 </div>
               )}

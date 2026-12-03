@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import top from "@/assets/av-top-cut.png.asset.json";
-import { CRUISE, distanceAt, getScript } from "@/lib/av/scenarios";
+import { CRUISE, distanceAt, getScript, type Validation } from "@/lib/av/scenarios";
 import type { ScenarioId } from "@/lib/av/store";
 import { cn } from "@/lib/utils";
 
@@ -34,8 +34,8 @@ export function useSimClock(runKey: number) {
   return t;
 }
 
-export function Simulation({ scenario, backup, t }: { scenario: ScenarioId; backup: boolean; t: number }) {
-  const script = useMemo(() => getScript(scenario, backup), [scenario, backup]);
+export function Simulation({ scenario, backup, validation, t }: { scenario: ScenarioId; backup: boolean; validation: Validation; t: number }) {
+  const script = useMemo(() => getScript(scenario, backup, validation), [scenario, backup, validation]);
   const dist = distanceAt(script, Math.min(t, 30));
   const x = script.lane(t);
   const failed = script.failAt !== undefined && t >= script.failAt;

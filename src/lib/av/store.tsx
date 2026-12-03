@@ -15,10 +15,8 @@ interface State {
   scenario: ScenarioId;
   backup: boolean;
   safety: SafetyEvidence;
-  permitEvaluated: boolean;
   caseId: CaseId;
   evidence: DeploymentEvidence;
-  deployEvaluated: boolean;
   event: MonitorEvent;
   compliance: Compliance;
   runKey: number;
@@ -33,10 +31,8 @@ function initial(mode: Mode): State {
     scenario: "normal",
     backup: true,
     safety: mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY,
-    permitEvaluated: false,
     caseId: "C",
     evidence: loadCase("C", odd.regions),
-    deployEvaluated: false,
     event: "none",
     compliance: DEMO_COMPLIANCE,
     runKey: 0,
@@ -63,30 +59,26 @@ function useAvState() {
         return {
           ...p,
           odd,
-          permitEvaluated: false,
-          deployEvaluated: false,
-          evidence: regionsChanged ? loadCase(p.caseId, odd.regions) : p.evidence,
+                      evidence: regionsChanged ? loadCase(p.caseId, odd.regions) : p.evidence,
         };
       }),
     // Confirming an expanded ODD never silently extends authorization: validation evidence must be re-established.
     confirmOdd: () =>
       setS((p) =>
         oddExpands(p.approvedOdd, p.odd)
-          ? { ...p, approvedOdd: p.odd, safety: { ...p.safety, hardware: false, software: false, redundancy: false, mrc: false }, permitEvaluated: false, deployEvaluated: false }
+          ? { ...p, approvedOdd: p.odd, safety: { ...p.safety, hardware: false, software: false, redundancy: false, mrc: false } }
           : { ...p, approvedOdd: p.odd },
       ),
-    resetOdd: () => setS((p) => ({ ...p, odd: DEMO_ODD, approvedOdd: p.approvedOdd ? DEMO_ODD : null, safety: p.mode === "demo" ? DEMO_SAFETY : p.safety, evidence: loadCase(p.caseId, DEMO_ODD.regions), permitEvaluated: false, deployEvaluated: false })),
+    resetOdd: () => setS((p) => ({ ...p, odd: DEMO_ODD, approvedOdd: p.approvedOdd ? DEMO_ODD : null, safety: p.mode === "demo" ? DEMO_SAFETY : p.safety, evidence: loadCase(p.caseId, DEMO_ODD.regions) })),
     setScenario: (scenario: ScenarioId) => setS((p) => ({ ...p, scenario, runKey: p.runKey + 1 })),
     replay: () => setS((p) => ({ ...p, runKey: p.runKey + 1 })),
     setBackup: (backup: boolean) =>
-      setS((p) => ({ ...p, backup, runKey: p.runKey + 1, safety: { ...p.safety, redundancy: backup ? (p.mode === "demo" ? true : p.safety.redundancy) : false }, permitEvaluated: false })),
-    setSafety: (patch: Partial<SafetyEvidence>) => setS((p) => ({ ...p, safety: { ...p.safety, ...patch }, permitEvaluated: false, deployEvaluated: false })),
-    evaluatePermit: () => set({ permitEvaluated: true }),
-    resetTest: () => setS((p) => ({ ...p, scenario: "normal", backup: true, safety: p.mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY, permitEvaluated: false, runKey: p.runKey + 1 })),
-    setCase: (caseId: CaseId) => setS((p) => ({ ...p, caseId, evidence: loadCase(caseId, p.odd.regions), deployEvaluated: false })),
-    setEvidence: (patch: Partial<DeploymentEvidence>) => setS((p) => ({ ...p, evidence: { ...p.evidence, ...patch }, deployEvaluated: false })),
-    evaluateDeploy: () => set({ deployEvaluated: true }),
-    resetCertify: () => setS((p) => ({ ...p, caseId: "C", evidence: loadCase("C", p.odd.regions), deployEvaluated: false })),
+      setS((p) => ({ ...p, backup, runKey: p.runKey + 1, safety: { ...p.safety, redundancy: backup ? (p.mode === "demo" ? true : p.safety.redundancy) : false } })),
+    setSafety: (patch: Partial<SafetyEvidence>) => setS((p) => ({ ...p, safety: { ...p.safety, ...patch }, runKey: p.runKey + 1 })),
+    resetTest: () => setS((p) => ({ ...p, scenario: "normal", backup: true, safety: p.mode === "demo" ? DEMO_SAFETY : EMPTY_SAFETY, runKey: p.runKey + 1 })),
+    setCase: (caseId: CaseId) => setS((p) => ({ ...p, caseId, evidence: loadCase(caseId, p.odd.regions) })),
+    setEvidence: (patch: Partial<DeploymentEvidence>) => setS((p) => ({ ...p, evidence: { ...p.evidence, ...patch } })),
+    resetCertify: () => setS((p) => ({ ...p, caseId: "C", evidence: loadCase("C", p.odd.regions) })),
     setEvent: (event: MonitorEvent) => set({ event }),
     setCompliance: (patch: Partial<Compliance>) => setS((p) => ({ ...p, compliance: { ...p.compliance, ...patch } })),
     resetMonitor: () => set({ event: "none", compliance: DEMO_COMPLIANCE }),
